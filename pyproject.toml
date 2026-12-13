@@ -1,0 +1,7 @@
+[tool.ruff]
+line-length = 140
+extend-exclude = ["fonts"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "B"]
+ignore = ["E501"]

@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+{% block title %}{{ TYPE_LABEL[r.incident.incident_type][lang] }} · RescueBridge AI{% endblock %}
+{% block banner %}{{ r.banner }}{% endblock %}
+{% block content %}
+<nav class="jump" aria-label="On this page">
+  <a href="#triage">Triage</a> <a href="#plan">Plan and contacts</a> <a href="#report">Report</a>
+</nav>
+<div lang="{{ lang }}">
+<section id="triage" aria-labelledby="h-triage">
+  <h1 id="h-triage">Triage</h1>
+  <div class="card urgency u-{{ r.final_urgency }}">
+    <p class="big"><span aria-hidden="true">{% if r.final_urgency == 'critical' %}⚠⚠{% elif r.final_urgency == 'high' %}⚠{% else %}●{% endif %}</span>
+      Urgency: <strong>{{ URGENCY_LABEL[r.final_urgency][lang] }}</strong></p>
+    {% if r.uncertain %}<p><strong>{{ r.banner }}</strong></p>{% endif %}
+    {% if r.overridden %}
+      <p class="override">AI said <strong>{{ URGENCY_LABEL[r.ai_urgency][lang] }}</strong>, rules raised to <strong>{{ URGENCY_LABEL[r.final_urgency][lang] }}</strong>.</p>
+      <ul>{% for h in r.rule_hits if h.id != 'U1' %}<li>Rule {{ h.id }}: {{ RULE_TEXT[h.id][lang] }}</li>{% endfor %}</ul>
+    {% elif r.rule_hits %}
+      <p>No rule changed the AI urgency.</p>
+    {% endif %}
+    <dl class="facts">
+      <dt>Type</dt><dd>{{ TYPE_LABEL[r.incident.incident_type][lang] }}</dd>
+      <dt>Location</dt><dd>{{ r.incident.location_text or 'Not provided' }}</dd>
+      <dt>People affected</dt><dd>{{ r.incident.people_affected or 'Unknown' }}</dd>
+      <dt>Confidence</dt><dd><meter min="0" max="1" low="0.4" high="0.7" optimum="1" value="{{ r.incident.confidence }}">{{ (r.incident.confidence*100)|round|int }}%</meter> {{ (r.incident.confidence*100)|round|int }}%</dd>
+      <dt>Analysis</dt><dd>{{ 'Gemini AI + rules' if r.engine == 'gemini' else 'Offline keyword rules' }}</dd>
+    </dl>
+    {% if r.injection_flagged %}<p class="warn">Your text contained instruction-like phrases aimed at AI. They were treated as plain text.</p>{% endif %}
+    {% if 'ai_unavailable' in r.notes %}<p class="warn">The AI service did not respond, so offline rules were used. Treat this as a rough guide.</p>{% endif %}
+  </div>
+
+  <h2>What we know, and how we know it</h2>
+  <table class="claims">
+    <caption class="sr">Claims with their source</caption>
+    <thead><tr><th scope="col">Claim</th><th scope="col">Source</th></tr></thead>
+    <tbody>
+    {% for c in r.incident.claims %}
+      <tr><td>{{ c.text }}</td><td><span class="tag t-{{ c.source }}">{{ SOURCE_LABEL[c.source][lang] }}</span></td></tr>
+    {% else %}<tr><td colspan="2">No individual claims were extracted.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+
+  {% if r.needs_verification %}
+  <h2>Needs verification</h2>
+  <ul>{% for n in r.needs_verification %}<li>{{ n }}</li>{% endfor %}</ul>
+  {% endif %}
+
+  {% if r.follow_ups %}
+  <h2>Help us fill the gaps</h2>
+  <ul>{% for q in r.follow_ups %}<li>{{ q }}</li>{% endfor %}</ul>
+  <p><a class="button secondary" href="{{ url_for('index', **{'from': r.id}) }}">Add details and re-run</a></p>
+  {% endif %}
+
+  {% if r.coords %}
+  {% set lat = r.coords[0] %}{% set lng = r.coords[1] %}
+  <h2>Map</h2>
+  <iframe title="Map showing the reported location" class="map" loading="lazy" referrerpolicy="no-referrer"
+    src="https://www.openstreetmap.org/export/embed.html?bbox={{ lng-0.01 }}%2C{{ lat-0.01 }}%2C{{ lng+0.01 }}%2C{{ lat+0.01 }}&amp;layer=mapnik&amp;marker={{ lat }}%2C{{ lng }}"></iframe>
+  <p><a href="https://www.openstreetmap.org/?mlat={{ lat }}&amp;mlon={{ lng }}#map=16/{{ lat }}/{{ lng }}" rel="noopener noreferrer" target="_blank">Open in OpenStreetMap</a></p>
+  {% endif %}
+</section>
+
+<section id="plan" aria-labelledby="h-plan">
+  <h1 id="h-plan">Plan and contacts</h1>
+  <div class="card script">
+    <h2>Say this to the 112 operator</h2>
+    <p id="script-text">{{ r.dispatcher_script|join(' ') }}</p>
+    <button type="button" class="secondary" data-copy="#script-text">Copy script</button>
+  </div>
+  <div class="grid3">
+    <div class="card"><h2>Do now</h2><ul>{% for i in r.plan.do_now %}<li>{{ i }}</li>{% endfor %}</ul></div>
+    <div class="card"><h2>Do next</h2><ul>{% for i in r.plan.do_next %}<li>{{ i }}</li>{% endfor %}</ul></div>
+    <div class="card dont"><h2>Do not</h2><ul>{% for i in r.plan.dont_do %}<li>{{ i }}</li>{% endfor %}</ul></div>
+  </div>
+  <p class="help">Plan source: {{ 'Gemini AI (numbers removed, contacts from directory)' if r.plan.engine == 'gemini' else 'built-in safety templates' }}.</p>
+
+  <h2>Contacts</h2>
+  <p class="help">These come from a curated directory. Availability can vary by state and we cannot confirm a service is available right now.</p>
+  <ul class="contacts">
+    {% for c in r.contacts %}
+    <li><a class="callbtn" href="tel:{{ c.number }}" aria-label="Call {{ c.name }} on {{ c.number }}">{{ c.number }}</a>
+      <span><strong>{{ c.name }}</strong><br><span class="help">{{ c.scope }}. <a href="{{ c.source_url }}" rel="noopener noreferrer" target="_blank">Source</a>.
+      {% if c.verified %}Last verified {{ c.last_verified }}.{% else %}Verification date pending.{% endif %}</span></span></li>
+    {% endfor %}
+  </ul>
+  <h2>Look for local help</h2>
+  <p class="help">Search links only. We do not claim these places exist or are open.</p>
+  <ul>{% for l in r.local_links %}<li><a href="{{ l.url }}" rel="noopener noreferrer" target="_blank">{{ l.name }}</a></li>{% endfor %}</ul>
+</section>
+
+<section id="report" aria-labelledby="h-report">
+  <h1 id="h-report">Report</h1>
+  <p>Review everything before you share. Nothing is sent automatically.</p>
+  <p class="actions">
+    <a class="button primary" href="{{ url_for('report', iid=r.id) }}">Download PDF</a>
+    <button type="button" class="secondary" data-copy="#share-text">Copy share message</button>
+    <a class="button secondary" href="{{ r.whatsapp_url }}" rel="noopener noreferrer" target="_blank">Share on WhatsApp</a>
+  </p>
+  <label for="share-text">Share message (you can edit it)</label>
+  <textarea id="share-text" rows="4">{{ r.share_message }}</textarea>
+  <p id="copy-status" class="help" role="status" aria-live="polite"></p>
+  <p class="help">Do not share faces or missing-person details publicly unless you are sure it is safe.</p>
+</section>
+</div>
+{% endblock %}

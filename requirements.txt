@@ -1,0 +1,8 @@
+Flask>=3.0,<4
+pydantic>=2.6,<3
+Pillow>=10.3
+python-dotenv>=1.0
+fpdf2>=2.8
+uharfbuzz>=0.39
+google-genai>=1.0
+gunicorn>=22.0; platform_system != "Windows"

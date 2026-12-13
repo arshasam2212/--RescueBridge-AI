@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Check a forwarded message · RescueBridge AI{% endblock %}
+{% block content %}
+<h1>Check a forwarded message</h1>
+<p class="lead">Paste a WhatsApp forward. We look for misinformation warning signs and tell you how to check it. We cannot say whether it is true.</p>
+<form method="post" action="{{ url_for('forwarded') }}">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <div class="field">
+    <label for="fwd">Forwarded message</label>
+    <textarea id="fwd" name="text" rows="7" maxlength="2000" required></textarea>
+  </div>
+  <fieldset>
+    <legend>Reply language</legend>
+    <label class="inline"><input type="radio" name="lang" value="en" checked> English</label>
+    <label class="inline"><input type="radio" name="lang" value="hi"> <span lang="hi">हिंदी</span></label>
+  </fieldset>
+  <button class="primary" type="submit">Check message</button>
+</form>
+{% if result %}
+<section aria-labelledby="h-res" lang="{{ result.lang }}" class="card v-{{ result.verdict }}">
+  <h2 id="h-res">Result:
+    {% if result.verdict == 'likely_misleading' %}Several warning signs{% elif result.verdict == 'unverified' %}Some warning signs{% else %}No obvious warning signs{% endif %}</h2>
+  <p>{{ result.summary }}</p>
+  {% if result.red_flags %}<h3>Red flags</h3><ul>{% for f in result.red_flags %}<li>{{ f }}</li>{% endfor %}</ul>{% endif %}
+  <h3>How to verify</h3><ul>{% for s in result.verification_steps %}<li>{{ s }}</li>{% endfor %}</ul>
+  <p class="help">Checked by: {{ 'Gemini AI + rules' if result.engine == 'gemini+rules' else 'rules only' }}.</p>
+</section>
+{% endif %}
+{% endblock %}

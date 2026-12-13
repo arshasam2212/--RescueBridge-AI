@@ -1,0 +1,18 @@
+{
+  "_note": "Curated directory. Gemini may only SELECT ids from this file; it never writes numbers. 'last_verified' is null until a human confirms the number against source_url (see README: Verifying contacts).",
+  "contacts": [
+    {"id": "in-112", "name": "Emergency Response Support System (ERSS)", "number": "112", "scope": "India, all emergencies (police, fire, ambulance)", "covers": ["*"], "source_url": "https://112.gov.in", "last_verified": null},
+    {"id": "in-100", "name": "Police", "number": "100", "scope": "India, police (also reachable via 112)", "covers": ["accident", "missing_person", "other"], "source_url": "https://112.gov.in", "last_verified": null},
+    {"id": "in-101", "name": "Fire service", "number": "101", "scope": "India, fire and rescue (also reachable via 112)", "covers": ["fire", "earthquake"], "source_url": "https://112.gov.in", "last_verified": null},
+    {"id": "in-102", "name": "Ambulance (pregnancy and infant transport)", "number": "102", "scope": "India, availability varies by state", "covers": ["medical"], "source_url": "https://112.gov.in", "last_verified": null},
+    {"id": "in-108", "name": "Emergency ambulance", "number": "108", "scope": "India, availability varies by state", "covers": ["accident", "medical", "fire", "earthquake", "flood"], "source_url": "https://112.gov.in", "last_verified": null},
+    {"id": "in-1098", "name": "CHILDLINE", "number": "1098", "scope": "India, children in need of care and protection", "covers": ["missing_person:children", "food_shortage:children"], "source_url": "https://www.childlineindia.org", "last_verified": null},
+    {"id": "in-1078", "name": "NDMA disaster helpline", "number": "1078", "scope": "India, disaster management, availability varies", "covers": ["flood", "earthquake"], "source_url": "https://ndma.gov.in", "last_verified": null},
+    {"id": "in-1070", "name": "State disaster control room", "number": "1070", "scope": "Many states, check your State Disaster Management Authority", "covers": ["flood", "earthquake"], "source_url": "https://ndma.gov.in", "last_verified": null}
+  ],
+  "portals": [
+    {"id": "portal-ndma", "name": "National Disaster Management Authority", "url": "https://ndma.gov.in"},
+    {"id": "portal-imd", "name": "India Meteorological Department (weather warnings)", "url": "https://mausam.imd.gov.in"},
+    {"id": "portal-nfsa", "name": "National Food Security Portal (ration and food entitlements)", "url": "https://nfsa.gov.in"}
+  ]
+}

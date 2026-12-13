@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}History · RescueBridge AI{% endblock %}
+{% block content %}
+<h1>History</h1>
+<p>Reports saved on this device only. Photos and voice notes are never stored.</p>
+{% if items %}
+<table>
+  <caption class="sr">Saved reports</caption>
+  <thead><tr><th scope="col">When (UTC)</th><th scope="col">Type</th><th scope="col">Urgency</th><th scope="col">Open</th></tr></thead>
+  <tbody>{% for i in items %}
+    <tr><td>{{ i.created_at.replace('T',' ') }}</td><td>{{ TYPE_LABEL[i.incident_type]['en'] }}</td><td>{{ URGENCY_LABEL[i.urgency]['en'] }}</td>
+      <td><a href="{{ url_for('incident', iid=i.id) }}">View report<span class="sr"> from {{ i.created_at }}</span></a></td></tr>
+  {% endfor %}</tbody>
+</table>
+<form method="post" action="{{ url_for('history_clear') }}">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <button type="submit" class="secondary" data-confirm="Delete all saved reports on this device?">Delete all my reports</button>
+</form>
+{% else %}<p>No saved reports yet.</p>{% endif %}
+{% endblock %}

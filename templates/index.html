@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}Report an emergency · RescueBridge AI{% endblock %}
+{% block content %}
+<h1>Report once. Get a plan.</h1>
+<p class="lead">Describe what is happening in English, Hindi or Hinglish. You can add a photo or a voice note.
+<span lang="hi">अंग्रेज़ी, हिंदी या हिंग्लिश में बताएं।</span></p>
+<p class="mode" role="status">{% if gemini_on %}AI analysis is on.{% else %}Offline mode: keyword rules only. Add GEMINI_API_KEY for image, voice and AI analysis.{% endif %}</p>
+
+<form method="post" action="{{ url_for('analyze') }}" enctype="multipart/form-data" id="report-form">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <input type="hidden" name="lat" id="lat">
+  <input type="hidden" name="lng" id="lng">
+
+  <div class="field">
+    <label for="text">What is happening? <span lang="hi">क्या हो रहा है?</span></label>
+    <textarea id="text" name="text" rows="5" maxlength="2000" aria-describedby="text-help">{{ prefill.text or '' }}</textarea>
+    <p id="text-help" class="help">Who is in danger, where, and what you can see. Up to 2000 characters.</p>
+  </div>
+
+  <div class="field">
+    <label for="location">Location (optional) <span lang="hi">स्थान</span></label>
+    <input id="location" name="location" type="text" maxlength="200" autocomplete="street-address" value="{{ prefill.location or '' }}" aria-describedby="loc-help">
+    <p id="loc-help" class="help">Area, landmark or road.</p>
+    <button type="button" id="geo-btn" class="secondary" hidden>Use my current location</button>
+    <p id="geo-status" class="help" role="status"></p>
+  </div>
+
+  <div class="row">
+    <div class="field">
+      <label for="image">Photo (optional)</label>
+      <input id="image" name="image" type="file" accept="image/jpeg,image/png,image/webp">
+      <p class="help">Location data in photos is removed before analysis.</p>
+    </div>
+    <div class="field">
+      <label for="audio">Voice note (optional)</label>
+      <input id="audio" name="audio" type="file" accept="audio/*">
+      <button type="button" id="rec-btn" class="secondary" hidden aria-pressed="false">Record voice note</button>
+      <p id="rec-status" class="help" role="status"></p>
+    </div>
+  </div>
+
+  <fieldset>
+    <legend>Reply language <span lang="hi">उत्तर की भाषा</span></legend>
+    <label class="inline"><input type="radio" name="lang" value="en" {% if prefill.lang != 'hi' %}checked{% endif %}> English</label>
+    <label class="inline"><input type="radio" name="lang" value="hi" {% if prefill.lang == 'hi' %}checked{% endif %}> <span lang="hi">हिंदी</span></label>
+  </fieldset>
+
+  <button type="submit" class="primary" id="submit-btn">Get triage and plan</button>
+  <p id="busy" class="help" role="status" aria-live="polite"></p>
+</form>
+{% endblock %}
